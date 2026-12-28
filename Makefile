@@ -1,19 +1,13 @@
-include etc/Makefile
-include home/Makefile
+.DEFAULT_GOAL := all
 
 BIN = /usr/bin
 
-TARGETS := bash i3 git vim
+include etc/Makefile
+include home/Makefile
 
-all: ${TARGETS}
+.PHONY: all
 
-bash: bash-dotfiles
-
-i3: i3-dotfiles ${BIN}/i3
-
-git: git-dotfiles ${BIN}/git
-
-vim: vim-dotfiles ${BIN}/vim
+all: ${HOME_TARGETS}
 
 # Implicit pattern rule for installing missing binaries.
 ${BIN}/%:

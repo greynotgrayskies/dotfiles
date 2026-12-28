@@ -6,12 +6,7 @@ I do some janky stuff (for my own entertainment) so use at your own risk.
 
 ## Setup
 
-To install all required packages and set up all personal configurations, run:
+To install required packages and copy all personal dotfiles, run:
 ```
-$ make all
-```
-
-Alternatively, to just add dotfiles without installing required packages, run:
-```
-$ make all-dotfiles
+$ make
 ```
