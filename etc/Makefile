@@ -1,15 +1,8 @@
-.PHONY: all-configs power-configs
+.PHONY: etc
 
-all-configs: power-configs
+# Install all system drop-in configs
+etc: $(patsubst etc/%,/etc/%,$(shell find etc -mindepth 2 -type f))
 
-power-configs: /etc/systemd/logind.conf
-
-/etc/systemd/logind.conf: etc/Makefile
-	# Redirecting the output directly to the file can result in the file content
-	# getting clobbered. We should redirect the output to a temp file instead.
-	cat $@ | \
-		sed -e "s/^#\?\(HandlePowerKey\)=.*$$/\1=suspend/" | \
-		sed -e "s/^#\?\(HandleLidSwitch\)=.*$$/\1=ignore/" | \
-		tee /tmp/${@F}
-	sudo mv /tmp/${@F} $@
-
+# Implicit pattern rule for installing system drop-in configs.
+/etc/%: etc/%
+	sudo install -D -m 644 -v "$<" "$@"

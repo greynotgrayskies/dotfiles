@@ -20,11 +20,11 @@ vim-dir:
 	@mkdir -p "${HOME}/.vim"
 	cp -R home/.vim/. "${HOME}/.vim"
 
-# Ensure that bash prompt commands are loaded on bash startup.
-${HOME}/.bashrc: ${HOME}/.bash_prompt
+# Source all files in ~/.bashrc.d/ on bash startup.
+${HOME}/.bashrc: $(patsubst home/%,${HOME}/%,$(wildcard home/.bashrc.d/*))
 	@mkdir -p "${@D}"
-	@if [ ! -f "$@" ] || ! grep -Fq '. ~/.bash_prompt' "$@"; then \
-		printf '\n# Set prompt\n. ~/.bash_prompt\n' >> "$@"; \
+	@if [ ! -f "$@" ] || ! grep -Fq '~/.bashrc.d/*' "$@"; then \
+		printf '\n# Load ~/.bashrc.d configs\nfor f in ~/.bashrc.d/*; do [ -f "$$f" ] && . "$$f"; done\nunset f\n' >> "$@"; \
 	fi
 
 # Generate i3 config by concatenating base.conf and optional local.conf.
