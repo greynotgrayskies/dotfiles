@@ -82,3 +82,6 @@ nnoremap <del><del> :bp\|bd #<return>
 "Filetypes"
 au BufRead,BufNewFile *.md set filetype=markdown
 
+" Load local/extra Vim configs if present
+runtime! vimrc.d/*.vim
+
