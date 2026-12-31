@@ -1,4 +1,6 @@
 [core]
   editor = vim
+[init]
+  defaultBranch = main
 [include]
   path = ~/.gitconfig.local
