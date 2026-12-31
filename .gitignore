@@ -1,5 +1,8 @@
 # Local untracked profile overrides
 profiles/*-local.mk
 
+# Staged dotfiles
+/dist/
+
 # Platform metadata
 .DS_Store

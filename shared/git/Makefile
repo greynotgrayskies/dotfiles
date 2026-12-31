@@ -1,7 +1,9 @@
 .PHONY: git
 
-git: $(DEST_HOME)/.gitconfig pkg/git
+DIST_GIT_FILES := $(DIST_HOME)/.gitconfig
 
-$(DEST_HOME)/%: shared/git/%
+git: $(patsubst $(DIST_HOME)/%,$(DEST_HOME)/%,$(DIST_GIT_FILES)) pkg/git
+
+$(DIST_HOME)/.gitconfig: shared/git/.gitconfig
 	@mkdir -p "$(@D)"
-	cp "$<" "$@"
+	cp -fp "$<" "$@"

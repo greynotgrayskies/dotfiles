@@ -17,10 +17,8 @@ ifndef PLATFORM
   endif
 endif
 
-# Destination paths.
-DEST_HOME ?= $(HOME)
-DEST_ETC  ?= /etc
-SUDO      ?= sudo
+# Staging directory.
+DIST_DIR := dist
 
 # Match $(USER)@$(HOST):$(PLATFORM) against PROFILE_PATTERNS (shell globs,
 # e.g. *). Evaluates to "true" if any pattern matches, else empty.
@@ -57,15 +55,25 @@ $(foreach f,$(PROFILE_FILES), \
   $(eval include $(f)))
 PROFILE_PATTERNS :=
 
-include $(wildcard shared/*/Makefile)
 include $(PLATFORM)/Makefile
+include $(wildcard shared/*/Makefile)
 
-.PHONY: all print
+UPPER_TARGETS := $(shell printf '%s' '$(TARGETS)' | tr 'a-z-' 'A-Z_')
+DIST_FILES    := $(sort $(foreach t,$(UPPER_TARGETS),$(DIST_$(t)_FILES)))
 
-all: $(TARGETS)
+.PHONY: all dist print
+
+# Keep files staged under $(DIST_DIR) from being deleted as intermediates
+# when invoking targets outside $(TARGETS) directly.
+.SECONDARY: $(sort \
+  $(foreach v,$(filter DIST_%_FILES,$(.VARIABLES)),$($(v))))
+
+all: dist $(TARGETS)
 	@if [ -z "$(TARGETS)" ]; then \
 	  echo "No targets enabled for profiles: $(PROFILES)"; \
 	fi
+
+dist: $(DIST_FILES)
 
 print:
 	@printf '%-20s %s\n' 'USER:' '$(USER)'
@@ -73,5 +81,3 @@ print:
 	@printf '%-20s %s\n' 'PLATFORM:' '$(PLATFORM)'
 	@printf '%-20s %s\n' 'PROFILES:' '$(PROFILES)'
 	@printf '%-20s %s\n' 'TARGETS:' '$(TARGETS)'
-	@$(foreach v,$(sort $(filter DEST_%,$(.VARIABLES))), \
-	  printf '%-20s %s\n' '$(v):' '$($(v))';) true

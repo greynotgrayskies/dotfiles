@@ -4,9 +4,15 @@ Personal dotfiles across multiple platforms and machine profiles.
 
 ## Usage
 
-Print resolved machine info, active profiles, targets, and destination paths:
+Print resolved machine info, active profiles, and targets:
 ```sh
 $ make
+```
+
+Stage resolved dotfiles into `dist/` without installing:
+```sh
+$ make dist
+$ make dist TARGETS="bash vim"
 ```
 
 Install all targets enabled for the matched profiles, copying dotfiles and installing missing package dependencies:
@@ -19,7 +25,7 @@ Install specific targets:
 $ make bash vim
 ```
 
-Select profiles explicitly by passing `PROFILES`, or override `USER`, `HOST`, `PLATFORM` (`linux` or `mac`), `DEST_HOME`, `DEST_ETC`, or `SUDO` on the command line:
+Select profiles or targets explicitly by passing `PROFILES` or `TARGETS`, or override `USER`, `HOST`, or `PLATFORM` (`linux` or `mac`) on the command line:
 ```sh
 # Preview settings and install dotfiles for specified profiles
 $ make PROFILES="default linux"
@@ -35,6 +41,7 @@ $ make --dry-run all
 
 ## Structure
 
+- `dist/`: Gitignored staging directory mirroring destination paths (e.g. `dist/home/`, `dist/etc/`) with resolved files for the active profiles and targets.
 - `profiles/`: Numbered, composable `.mk` profiles evaluated in lexical order. Multiple profiles can apply to the same machine, with higher-numbered profiles extending or overriding earlier ones.
 - `linux/`: Linux-specific targets, and a `linux/Makefile` containing Linux-specific rules.
 - `mac/`: macOS-specific targets, and a `mac/Makefile` containing macOS-specific rules.

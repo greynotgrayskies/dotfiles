@@ -1,9 +1,10 @@
 .PHONY: bash
 
-BASHRC_DROPINS := $(patsubst shared/bash/%,$(DEST_HOME)/%, \
-  $(wildcard $(foreach p,$(PROFILES),shared/bash/.bashrc.d/*-$(p).sh)))
+DIST_BASH_FILES := $(DIST_HOME)/.inputrc \
+  $(patsubst shared/bash/%,$(DIST_HOME)/%, \
+    $(wildcard $(foreach p,$(PROFILES),shared/bash/.bashrc.d/*-$(p).sh)))
 
-bash: $(BASHRC_DROPINS) $(DEST_HOME)/.inputrc
+bash: $(patsubst $(DIST_HOME)/%,$(DEST_HOME)/%,$(DIST_BASH_FILES))
 	@mkdir -p "$(DEST_HOME)"
 	@rc="$(DEST_HOME)/.bashrc"; \
 	if [ ! -f "$$rc" ] || ! grep -Fq '~/.bashrc.d/*' "$$rc"; then \
@@ -13,6 +14,10 @@ bash: $(BASHRC_DROPINS) $(DEST_HOME)/.inputrc
 	  printf 'unset f\n' >> "$$rc"; \
 	fi
 
-$(DEST_HOME)/%: shared/bash/%
+$(DIST_HOME)/.inputrc: shared/bash/.inputrc
 	@mkdir -p "$(@D)"
-	cp "$<" "$@"
+	cp -fp "$<" "$@"
+
+$(DIST_HOME)/.bashrc.d/%: shared/bash/.bashrc.d/%
+	@mkdir -p "$(@D)"
+	cp -fp "$<" "$@"
