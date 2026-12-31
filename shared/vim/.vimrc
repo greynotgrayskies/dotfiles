@@ -1,3 +1,4 @@
+set nocompatible
 runtime! debian.vim
 
 "------------------------------------------------------------------------------
@@ -9,6 +10,7 @@ colorscheme dark-peachpuff
 """General Settings"""
 set autoread
 set autowrite
+set backspace=indent,eol,start
 set noerrorbells
 
 " Use swapfiles and store swapfiles in a specific directory, rather than the
@@ -43,23 +45,12 @@ set autoindent
 set textwidth=80
 set colorcolumn=81
 hi ColorColumn ctermbg=blue
-set formatoptions=q
+set formatoptions+=q
 
 "Show tabs and trailing spaces.
 set list
 set listchars=trail:_,tab:>>
 
-
-"------------------------------------------------------------------------------
-"LaTeX
-"TODO:
-" - Move over to tex.vim
-
-"Wrap lines over 80 characters long
-"autocmd BufEnter,BufRead *.tex setlocal textwidth=80
-
-"No auto-indentation
-autocmd BufEnter,BufRead *.tex setlocal noai nocin nosi inde=
 
 "------------------------------------------------------------------------------
 """Keyboard shortcuts"""
@@ -78,9 +69,6 @@ nnoremap = :bnext<return>
 nnoremap - :bprev<return>
 nnoremap ++ :edit 
 nnoremap <del><del> :bp\|bd #<return>
-
-"Filetypes"
-au BufRead,BufNewFile *.md set filetype=markdown
 
 " Load local/extra Vim configs if present
 runtime! vimrc.d/*.vim

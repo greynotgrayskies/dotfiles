@@ -16,9 +16,6 @@ exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
 # and nm-applet is a desktop environment-independent system tray GUI for it.
 exec --no-startup-id nm-applet
 
-# Map Caps Lock to Escape
-exec --no-startup-id setxkbmap -option caps:escape
-
 
 ########################
 ## Windows/Containers ##
@@ -60,22 +57,22 @@ bindsym $mod+Shift+o exec google-chrome --incognito
 # Detangled Chrome
 bindsym $mod+i exec \
   TMPDIR="$(mktemp -p /tmp -d chrome-tmp-profile.XXXXXXXXXX)" && \
-  google-chrome --user-data-dir=$TMPDIR --no-first-run && \
-  rm -rf $TMPDIR
+  google-chrome --user-data-dir="$TMPDIR" --no-first-run && \
+  rm -rf "$TMPDIR"
 bindsym $mod+Shift+i exec \
   TMPDIR="$(mktemp -p /tmp -d chrome-tmp-profile.XXXXXXXXXX)" && \
-  google-chrome --user-data-dir=$TMPDIR --incognito --no-first-run && \
-  rm -rf $TMPDIR
+  google-chrome --user-data-dir="$TMPDIR" --incognito --no-first-run && \
+  rm -rf "$TMPDIR"
 
 #####################
 ## System Controls ##
 #####################
 
-# PulseAudio Controls
+# Audio Controls
 bindsym XF86AudioRaiseVolume exec --no-startup-id wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+
 bindsym XF86AudioLowerVolume exec --no-startup-id wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
 bindsym XF86AudioMute exec --no-startup-id wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-bindsym XF86AudioMicMute exec --no-startup-id wpctl se-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym XF86AudioMicMute exec --no-startup-id wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 
 # Screen brightness controls
 bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +10%
@@ -223,9 +220,6 @@ bar {
     status_command i3status
 }
 
-# Include local.conf to override any settings with local configurations.
-# TODO(jeffreylu): This feature requires an i3 version >=4.20. Debian 11
-# currently includes 4.19. I don't really want to bother with creating my own
-# backport of the newer version, so I'll just generate the config file instead.
-# include local.conf
+# Include profile-specific drop-in configs if present.
+include *.conf
 

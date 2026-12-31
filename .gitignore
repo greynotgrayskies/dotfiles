@@ -1,5 +1,5 @@
 # Local untracked profile overrides
 profiles/*-local.mk
 
-# OS metadata
+# Platform metadata
 .DS_Store

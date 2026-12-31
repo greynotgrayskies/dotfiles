@@ -24,18 +24,19 @@ promptCommand() {
     fi
 
     # Git Display
-    if $(isGitRepo); then
-        local GIT_BRANCH=$(git branch 2> /dev/null | sed -n 's/^\* //p')
+    if isGitRepo; then
+        local GIT_BRANCH
+        GIT_BRANCH=$(gitBranch)
         GIT_PROMPT=" "
         if [[ $(gitStatus) -eq 0 ]]; then
-            GIT_PROMPT+="${DEFAULT}(${GREEN}"'$(gitBranch)'"${DEFAULT})"
+            GIT_PROMPT+="${DEFAULT}(${GREEN}${GIT_BRANCH}${DEFAULT})"
         else
-            GIT_PROMPT+="${DEFAULT}(${YELLOW}"'$(gitBranch)'"${DEFAULT})"
+            GIT_PROMPT+="${DEFAULT}(${YELLOW}${GIT_BRANCH}${DEFAULT})"
         fi
     fi
 
     if isVirtualEnv; then
-      VIRTUALENV_INDICATOR=" ${DEFAULT}(${GREY}$(basename ${VIRTUAL_ENV})${DEFAULT})"
+        VIRTUALENV_INDICATOR=" ${DEFAULT}(${GREY}$(basename "${VIRTUAL_ENV}")${DEFAULT})"
     fi
 
     DATE="${LIGHT_BLACK}$(date +%c)\n"
@@ -45,13 +46,7 @@ promptCommand() {
     export PS1="${DEFAULT}${EXIT_STATUS}${DATE}${WORK_DIRECTORY}${GIT_PROMPT}${VIRTUALENV_INDICATOR}\n${PROMPT}"
 }
 
-# Should be a triangle? May not appear correctly until the powerline font is
-# actually properly installed.
-# http://askubuntu.com/questions/283908/how-can-i-install-and-use-powerline-plugin
-SEPARATOR="\uE0B0"
-
-if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null
-then
+if command -v tput > /dev/null 2>&1 && tput setaf 1 > /dev/null 2>&1; then
     # We have color support; assume it's compliant with Ecma-48
     # (ISO/IEC-6429). (Lack of such support is extremely rare, and such
     # a case would tend to support setf rather than setaf.)
@@ -61,30 +56,23 @@ else
 fi
 
 isVirtualEnv() {
-    env | grep -q 'VIRTUAL_ENV='
+    [ -n "${VIRTUAL_ENV}" ]
 }
 
 isGitRepo() {
-    git status &> /dev/null
+    git rev-parse --is-inside-work-tree > /dev/null 2>&1
 }
 
 gitBranch() {
-    local branch=$(git branch 2> /dev/null | sed -n 's/^\* //p')
-    if [ -n "$branch" ] ; then echo $branch ; else echo "no commits"; fi
+    local branch
+    branch=$(git branch 2> /dev/null | sed -n 's/^\* //p')
+    if [ -n "$branch" ]; then echo "$branch"; else echo "no commits"; fi
 }
 
 gitStatus() {
-    local changes=$(git status --short 2> /dev/null | wc -l)
-    echo $changes
-}
-
-# Outputs a message containing the exit code of a previous command if it
-# resulted in a non-zero exit code
-exitStatusPrompt() {
-    EXIT_CODE=$?
-    if [[ ${EXIT_CODE} != 0 ]]; then
-        echo "${RED}(exit status: ${EXIT_CODE})\n"
-    fi
+    local changes
+    changes=$(git status --short 2> /dev/null | wc -l)
+    echo "$changes"
 }
 
 # Fancy Terminal Colors (more than necessary)
@@ -98,11 +86,6 @@ exitStatusPrompt() {
 # Returns the ANSI control sequence for a 24-bit foreground color.
 fgcolor() {
     echo "\e[38;2;$1;$2;$3m"
-}
-
-# Returns the ANSI control sequence for a 24-bit background color.
-bgcolor() {
-    echo "\e[48;2;$1;$2;$3m"
 }
 
 if [ "$color_prompt" = yes ]; then
@@ -143,4 +126,4 @@ fi
 
 PROMPT_COMMAND=promptCommand
 
-unset color_prompt force_color_prompt
+unset color_prompt
